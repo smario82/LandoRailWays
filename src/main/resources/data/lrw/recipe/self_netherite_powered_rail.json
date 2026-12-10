@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "MTM",
+    "MSM",
+    "MRM"
+  ],
+  "key": {
+    "T": "minecraft:netherite_ingot",
+    "M": "minecraft:gold_ingot",
+    "S": "minecraft:redstone_torch",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "lrw:self_netherite_powered_rail",
+    "count": 6
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "lrw:deviation_rail",
+    "lrw:copper_powered_rail",
+    "lrw:emerald_powered_rail",
+    "lrw:diamond_powered_rail",
+    "lrw:netherite_powered_rail",
+    "lrw:self_copper_powered_rail",
+    "lrw:self_emerald_powered_rail",
+    "lrw:self_diamond_powered_rail",
+    "lrw:self_netherite_powered_rail"
+  ]
+}

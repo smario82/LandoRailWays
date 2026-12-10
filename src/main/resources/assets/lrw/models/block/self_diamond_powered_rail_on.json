@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/rail_flat",
+  "textures": {
+    "rail": "lrw:block/self_diamond_powered_rail_on"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "RAR",
+    "PCP",
+    "RAR"
+  ],
+  "key": {
+    "R": "minecraft:rail",
+    "P": "minecraft:powered_rail",
+    "A": "minecraft:activator_rail",
+    "C": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "lrw:station",
+    "count": 1
+  }
+}

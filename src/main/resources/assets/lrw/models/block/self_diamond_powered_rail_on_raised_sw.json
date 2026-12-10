@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_rail_raised_sw",
+  "textures": {
+    "rail": "lrw:block/self_diamond_powered_rail_on"
+  }
+}

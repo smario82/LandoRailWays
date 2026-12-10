@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lrw:block/cargo_terminal"
+    },
+    "facing=east": {
+      "model": "lrw:block/cargo_terminal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lrw:block/cargo_terminal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lrw:block/cargo_terminal",
+      "y": 270
+    }
+  }
+}

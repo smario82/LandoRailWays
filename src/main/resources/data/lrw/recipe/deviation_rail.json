@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " R ",
+    "RCR",
+    " R "
+  ],
+  "key": {
+    "R": "minecraft:rail",
+    "C": "minecraft:comparator"
+  },
+  "result": {
+    "id": "lrw:deviation_rail",
+    "count": 1
+  }
+}

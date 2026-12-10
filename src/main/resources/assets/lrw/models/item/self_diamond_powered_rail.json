@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lrw:block/self_diamond_powered_rail"
+  }
+}

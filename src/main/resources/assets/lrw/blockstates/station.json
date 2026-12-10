@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "lrw:block/station" },
+    "facing=east":  { "model": "lrw:block/station", "y": 90 },
+    "facing=south": { "model": "lrw:block/station", "y": 180 },
+    "facing=west":  { "model": "lrw:block/station", "y": 270 }
+  }
+}

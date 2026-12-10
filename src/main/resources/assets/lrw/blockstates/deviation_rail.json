@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "branch=straight,facing=north,mode=in": {
+      "model": "lrw:block/deviation_rail_in_straight"
+    },
+    "branch=left,facing=north,mode=in": {
+      "model": "lrw:block/deviation_rail_in_left"
+    },
+    "branch=right,facing=north,mode=in": {
+      "model": "lrw:block/deviation_rail_in_right"
+    },
+    "branch=straight,facing=north,mode=out": {
+      "model": "lrw:block/deviation_rail_out_straight"
+    },
+    "branch=left,facing=north,mode=out": {
+      "model": "lrw:block/deviation_rail_out_left"
+    },
+    "branch=right,facing=north,mode=out": {
+      "model": "lrw:block/deviation_rail_out_right"
+    },
+    "branch=straight,facing=east,mode=in": {
+      "model": "lrw:block/deviation_rail_in_straight",
+      "y": 90
+    },
+    "branch=left,facing=east,mode=in": {
+      "model": "lrw:block/deviation_rail_in_left",
+      "y": 90
+    },
+    "branch=right,facing=east,mode=in": {
+      "model": "lrw:block/deviation_rail_in_right",
+      "y": 90
+    },
+    "branch=straight,facing=east,mode=out": {
+      "model": "lrw:block/deviation_rail_out_straight",
+      "y": 90
+    },
+    "branch=left,facing=east,mode=out": {
+      "model": "lrw:block/deviation_rail_out_left",
+      "y": 90
+    },
+    "branch=right,facing=east,mode=out": {
+      "model": "lrw:block/deviation_rail_out_right",
+      "y": 90
+    },
+    "branch=straight,facing=south,mode=in": {
+      "model": "lrw:block/deviation_rail_in_straight",
+      "y": 180
+    },
+    "branch=left,facing=south,mode=in": {
+      "model": "lrw:block/deviation_rail_in_left",
+      "y": 180
+    },
+    "branch=right,facing=south,mode=in": {
+      "model": "lrw:block/deviation_rail_in_right",
+      "y": 180
+    },
+    "branch=straight,facing=south,mode=out": {
+      "model": "lrw:block/deviation_rail_out_straight",
+      "y": 180
+    },
+    "branch=left,facing=south,mode=out": {
+      "model": "lrw:block/deviation_rail_out_left",
+      "y": 180
+    },
+    "branch=right,facing=south,mode=out": {
+      "model": "lrw:block/deviation_rail_out_right",
+      "y": 180
+    },
+    "branch=straight,facing=west,mode=in": {
+      "model": "lrw:block/deviation_rail_in_straight",
+      "y": 270
+    },
+    "branch=left,facing=west,mode=in": {
+      "model": "lrw:block/deviation_rail_in_left",
+      "y": 270
+    },
+    "branch=right,facing=west,mode=in": {
+      "model": "lrw:block/deviation_rail_in_right",
+      "y": 270
+    },
+    "branch=straight,facing=west,mode=out": {
+      "model": "lrw:block/deviation_rail_out_straight",
+      "y": 270
+    },
+    "branch=left,facing=west,mode=out": {
+      "model": "lrw:block/deviation_rail_out_left",
+      "y": 270
+    },
+    "branch=right,facing=west,mode=out": {
+      "model": "lrw:block/deviation_rail_out_right",
+      "y": 270
+    }
+  }
+}

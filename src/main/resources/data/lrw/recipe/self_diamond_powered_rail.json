@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "MTM",
+    "MSM",
+    "MRM"
+  ],
+  "key": {
+    "T": "minecraft:diamond",
+    "M": "minecraft:gold_ingot",
+    "S": "minecraft:redstone_torch",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "lrw:self_diamond_powered_rail",
+    "count": 6
+  }
+}

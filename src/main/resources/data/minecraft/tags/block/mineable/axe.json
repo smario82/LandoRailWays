@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "lrw:station",
+    "lrw:cargo_terminal"
+  ]
+}
