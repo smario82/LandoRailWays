@@ -273,7 +273,7 @@ Requirements: **JDK 25**.
 
 ```bash
 git clone https://github.com/smario82/LandoRailWays.git
-cd LandoRailWay
+cd LandoRailWays
 ./gradlew build            # the jar ends up in build/libs/
 ./gradlew runClient        # start a development client
 ```
