@@ -1,5 +1,6 @@
 package com.landonfire.lrw.block;
 
+import com.landonfire.lrw.menu.LrwMenus;
 import com.landonfire.lrw.entity.LrwCart;
 import com.landonfire.lrw.menu.DeviationMenu;
 import com.landonfire.lrw.routing.DeviationRouting;
@@ -10,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +37,7 @@ import java.util.List;
  * Binario deviatore: nodo della rete con un "lato speciale" (FACING).
  * - MODE=ENTRY (diramazione): si entra solo dal lato speciale ed esce da uno degli altri 3.
  * - MODE=EXIT (confluenza): si entra da uno degli altri 3 e si esce dal lato speciale.
- * La forma del binario viene scelta PER OGNI VAGONETTO in getRailDirection(); BRANCH serve
+ * La forma del binario viene scelta PER OGNI VAGONETTO in getRailShape(); BRANCH serve
  * per l'aspetto (ultima strada usata) e come uscita di default.
  * SHAPE è tenuto allineato solo per il codice vanilla che lo legge: la verità sono FACING/MODE/BRANCH.
  */
@@ -118,9 +118,9 @@ public class DeviationRailBlock extends BaseRailBlock {
         return new Direction[]{incoming, defaultOther};
     }
 
-    /** NeoForge: la forma del binario VISTA DA QUESTO VAGONETTO. */
+    /** NeoForge (26.4: getRailDirection -> getRailShape): la forma del binario VISTA DA QUESTO VAGONETTO. */
     @Override
-    public RailShape getRailDirection(BlockState state, BlockGetter level, BlockPos pos, @Nullable AbstractMinecart cart) {
+    public RailShape getRailShape(BlockState state, BlockGetter level, BlockPos pos, @Nullable AbstractMinecart cart) {
         if (!(state.getBlock() instanceof DeviationRailBlock)) {
             return RailShape.NORTH_SOUTH;
         }
@@ -216,10 +216,9 @@ public class DeviationRailBlock extends BaseRailBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(new SimpleMenuProvider(
+            LrwMenus.open(serverPlayer, Component.translatable("gui.lrw.deviation.title"),
                     (containerId, inventory, p) -> new DeviationMenu(containerId, inventory, pos),
-                    Component.translatable("gui.lrw.deviation.title")
-            ), buf -> buf.writeBlockPos(pos));
+                    buf -> buf.writeBlockPos(pos));
         }
         return InteractionResult.SUCCESS;
     }

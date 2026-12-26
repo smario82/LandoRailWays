@@ -195,7 +195,7 @@ public class CargoTerminalBlockEntity extends BaseContainerBlockEntity implement
     public void setRemoved() {
         super.setRemoved();
         Level lvl = this.getLevel();
-        if (lvl != null && !lvl.isClientSide() && this.stationId != null && lvl.hasChunkAt(this.getBlockPos())
+        if (lvl != null && !lvl.isClientSide() && this.stationId != null && lvl.isLoaded(this.getBlockPos())
                 && !(lvl.getBlockState(this.getBlockPos()).getBlock() instanceof CargoTerminalBlock)) {
             StationRegistry.remove(this.stationId);
         }

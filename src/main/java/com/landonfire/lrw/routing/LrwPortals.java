@@ -137,7 +137,7 @@ public final class LrwPortals {
     public static boolean isStraightRail(ServerLevel level, BlockPos pos, Direction face) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof BaseRailBlock rail)) return false;
-        RailShape shape = rail.getRailDirection(state, level, pos, null);
+        RailShape shape = rail.getRailShape(state, level, pos, null);
         return face.getAxis() == Direction.Axis.X ? shape == RailShape.EAST_WEST : shape == RailShape.NORTH_SOUTH;
     }
 

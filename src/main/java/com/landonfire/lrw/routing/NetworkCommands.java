@@ -1,5 +1,6 @@
 package com.landonfire.lrw.routing;
 
+import com.landonfire.lrw.station.LrwPermissions;
 import com.landonfire.lrw.routing.NetworkGraph.EdgeRecord;
 import com.landonfire.lrw.routing.NetworkGraph.EdgeStatus;
 import com.landonfire.lrw.routing.NetworkGraph.NodeRecord;
@@ -40,7 +41,7 @@ public final class NetworkCommands {
                         .then(Commands.literal("dettagli").executes(NetworkCommands::details))
                         .then(Commands.literal("mappa").executes(NetworkCommands::map))
                         .then(Commands.literal("ricostruisci")
-                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                .requires(Commands.hasPermission(LrwPermissions.GAMEMASTER))
                                 .executes(NetworkCommands::rebuild))));
     }
 

@@ -1,12 +1,11 @@
 package com.landonfire.lrw.rails;
 
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.commands.arguments.FloatArgument;
+import com.landonfire.lrw.station.LrwPermissions;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -24,8 +23,7 @@ public final class RailCommands {
 
     public static final String SPEEDOMETER_TAG = "lrw_speedometer_disabled";
 
-    private static final SuggestionProvider<CommandSourceStack> TIER_SUGGESTIONS = (context, builder) ->
-            SharedSuggestionProvider.suggest(List.of("copper", "emerald", "diamond", "netherite"), builder);
+    private static final List<String> TIERS = List.of("copper", "emerald", "diamond", "netherite");
 
     private RailCommands() {}
 
@@ -50,35 +48,46 @@ public final class RailCommands {
                                     return 1;
                                 }))
                         .then(Commands.literal("ricarica")
-                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                .requires(Commands.hasPermission(LrwPermissions.GAMEMASTER))
                                 .executes(context -> {
                                     LrwRailConfig.load();
                                     context.getSource().sendSuccess(() -> Component.translatable("command.lrw.reload"), true);
                                     return 1;
                                 }))
-                        .then(Commands.literal("set")
-                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                                .then(Commands.argument("materiale", StringArgumentType.word())
-                                        .suggests(TIER_SUGGESTIONS)
-                                        .then(Commands.argument("velocita", DoubleArgumentType.doubleArg(0.1, 10.0))
-                                                .executes(context -> {
-                                                    String tier = StringArgumentType.getString(context, "materiale").toLowerCase(Locale.ROOT);
-                                                    double speed = DoubleArgumentType.getDouble(context, "velocita");
-                                                    switch (tier) {
-                                                        case "copper" -> LrwRailConfig.DATA.copper_speed = speed;
-                                                        case "emerald" -> LrwRailConfig.DATA.emerald_speed = speed;
-                                                        case "diamond" -> LrwRailConfig.DATA.diamond_speed = speed;
-                                                        case "netherite" -> LrwRailConfig.DATA.netherite_speed = speed;
-                                                        default -> {
-                                                            context.getSource().sendFailure(Component.translatable("command.lrw.set.invalid"));
-                                                            return 0;
-                                                        }
-                                                    }
-                                                    LrwRailConfig.save();
-                                                    context.getSource().sendSuccess(() -> Component.translatable(
-                                                            "command.lrw.set.success", tier, fmt(speed)), true);
-                                                    return 1;
-                                                }))))));
+                        .then(setCommand())));
+    }
+
+    /**
+     * /lrw binari set <copper|emerald|diamond|netherite> <velocita>
+     * 26.4: gli argomenti di Brigadier e i suggerimenti a lambda mandano in crash il mondo al caricamento,
+     * quindi il materiale è un literal (si completa da solo con Tab) e la velocità usa FloatArgument di vanilla.
+     */
+    private static LiteralArgumentBuilder<CommandSourceStack> setCommand() {
+        LiteralArgumentBuilder<CommandSourceStack> set = Commands.literal("set")
+                .requires(Commands.hasPermission(LrwPermissions.GAMEMASTER));
+        for (String tier : TIERS) {
+            set.then(Commands.literal(tier)
+                    .then(Commands.argument("velocita", FloatArgument.floatArg(0.1F, 10.0F))
+                            .executes(context -> setSpeed(context.getSource(), tier,
+                                    FloatArgument.getFloat(context, "velocita")))));
+        }
+        return set;
+    }
+
+    private static int setSpeed(CommandSourceStack source, String tier, double speed) {
+        switch (tier) {
+            case "copper" -> LrwRailConfig.DATA.copper_speed = speed;
+            case "emerald" -> LrwRailConfig.DATA.emerald_speed = speed;
+            case "diamond" -> LrwRailConfig.DATA.diamond_speed = speed;
+            case "netherite" -> LrwRailConfig.DATA.netherite_speed = speed;
+            default -> {
+                source.sendFailure(Component.translatable("command.lrw.set.invalid"));
+                return 0;
+            }
+        }
+        LrwRailConfig.save();
+        source.sendSuccess(() -> Component.translatable("command.lrw.set.success", tier, fmt(speed)), true);
+        return 1;
     }
 
     private static String fmt(double v) {

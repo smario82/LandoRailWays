@@ -551,7 +551,9 @@ public class NetworkMapScreen extends Screen {
     // ------------------------------------------------------------------ disegno
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         this.lastMouseX = mouseX;
         this.lastMouseY = mouseY;
         pollMouse(mouseX, mouseY);

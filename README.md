@@ -1,18 +1,18 @@
 # LandoRailWay
 
-**A complete railway network for Minecraft (NeoForge 26.3)**: named stations, automatic routing
+**A complete railway network for Minecraft (NeoForge 26.4.1)**: named stations, automatic routing
 through switch rails, Nether ↔ Overworld portals, fast rails, a live network map and automated
 cargo trains.
 
 | | |
 |---|---|
 | Mod ID | `lrw` |
-| Minecraft | 26.3 |
-| Loader | NeoForge 26.3.0.118 |
-| Version | 0.1.0 |
+| Minecraft | 26.4.1 |
+| Loader | NeoForge 26.4.1.7-beta |
+| Version | 0.2.0 |
 | License | MIT |
 
-> 🇮🇹 Italian developer notes: [README.it.md](README.it.md)
+> 🇮🇹 Versione italiana: [README.it.md](README.it.md)
 
 ---
 

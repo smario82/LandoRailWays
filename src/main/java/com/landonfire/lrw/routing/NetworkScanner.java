@@ -85,7 +85,7 @@ public final class NetworkScanner {
     public static byte signature(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof BaseRailBlock rail && !(state.getBlock() instanceof DeviationRailBlock)) {
-            return (byte) rail.getRailDirection(state, level, pos, null).ordinal();
+            return (byte) rail.getRailShape(state, level, pos, null).ordinal();
         }
         return state.is(Blocks.NETHER_PORTAL) ? PORTAL_BLOCK : NO_RAIL;
     }
@@ -481,7 +481,7 @@ public final class NetworkScanner {
             if (!(state.getBlock() instanceof BaseRailBlock rail)) {
                 return finish(EdgeStatus.DEAD_END, this.pos);
             }
-            RailShape shape = rail.getRailDirection(state, this.level, this.pos, null);
+            RailShape shape = rail.getRailShape(state, this.level, this.pos, null);
             Direction[] ends = ends(shape);
             boolean connects = (ends[0] == this.enteredFrom || ends[1] == this.enteredFrom)
                     && ascendsToward(shape, this.enteredFrom) == this.cameDown;

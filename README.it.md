@@ -1,264 +1,309 @@
-# LandoRailWay (modid `lrw`)
+# LandoRailWay
 
-Mod NeoForge 26.3: rete ferroviaria con stazioni, destinazioni e (prossimamente) deviazioni automatiche.
+**Una rete ferroviaria completa per Minecraft (NeoForge 26.4.1)**: stazioni con nome, instradamento
+automatico con i binari deviatori, portali Nether ↔ Overworld, binari veloci, una mappa della rete
+in tempo reale e treni merci automatici.
 
-## Stato: fase (a) — stazioni, partenza, arrivo
+| | |
+|---|---|
+| Mod ID | `lrw` |
+| Minecraft | 26.4.1 |
+| Loader | NeoForge 26.4.1.7-beta |
+| Versione | 0.2.0 |
+| Licenza | MIT |
 
-### Come si costruisce una stazione
+> 🇬🇧 English version: [README.md](README.md)
+
+---
+
+## Funzioni in breve
+
+- 🚉 **Stazioni passeggeri**: scegli una destinazione dalla lista, premi *Parti* e viaggia.
+- 🔀 **Binari deviatori** che instradano ogni vagonetto da soli fino alla destinazione (Dijkstra).
+- 🔍 **Scoperta automatica della rete**, che si aggiorna da sola quando cambiano i binari.
+- 🌋 **Portali Nether ↔ Overworld** che fanno parte di un'unica rete.
+- 🗺️ **Mappa schematica della rete** (stile metropolitana) con anteprima del percorso, ricerca e vagonetti in tempo reale.
+- ⚡ **8 binari veloci** (rame, smeraldo, diamante, netherite; alimentati e auto alimentati).
+- 📦 **Terminali merci e vagonetti merci**: trasporto automatico con tramogge, redstone e caricamento dei chunk.
+- 🔁 **Stazioni di transito**: i vagonetti diretti altrove le attraversano senza fermarsi.
+- ℹ️ **Informazioni di viaggio** nella barra delle azioni: destinazione, distanza rimanente, velocità, prossima stazione.
+
+---
+
+## Blocchi e oggetti
+
+| Blocco | Ricetta |
+|---|---|
+| **Stazione LRW** | binari, binari alimentati e binari attivatori attorno a un banco da lavoro |
+| **Binario deviatore LRW** (`deviation_rail`) | 4 binari attorno a un comparatore |
+| **Terminale merci LRW** | lingotti di ferro, cassa, 2 tramogge, redstone |
+| **Binari veloci** (×6) | lingotti d'oro + rame / smeraldo / diamante / netherite + bastone (alimentato) o torcia di redstone (auto alimentato) + redstone |
+
+I vagonetti LRW (passeggeri e merci) non si fabbricano: li generano le stazioni e i terminali.
+
+---
+
+## Stazioni passeggeri
+
+### Costruire una stazione
 
 ```
-  vista dall'alto (doppio binario)
+  vista dall'alto
 
-        ║ A        A = binario ATTIVATORE (arrivo), attaccato a un lato
+        ║ A        A = binario ATTIVATORE (arrivo), attaccato a un lato della stazione
   ══ P [S]         P = binario ALIMENTATO (partenza), dritto, attaccato a un altro lato
                    S = blocco Stazione LRW
 ```
 
-- Il binario di partenza deve essere **alimentato** (leva, torcia di redstone, oppure un binario
-  sempre acceso di NETro): un binario alimentato spento frena il vagonetto.
-- Il binario attivatore di arrivo NON va alimentato.
+- Il binario di partenza deve essere **alimentato** (leva, torcia di redstone o un binario veloce auto alimentato).
+- Il binario attivatore di arrivo **non** va alimentato.
 
-### Funzionamento
-1. Piazzi il blocco → si apre la GUI di registrazione → scegli il nome pubblico.
-2. Click destro → lista delle altre stazioni (soprannome personale + coordinate e dimensione O/N),
-   con l'ultima destinazione già selezionata.
-3. "Parti" → sul binario alimentato compare un vagonetto LRW con l'indirizzo, ci sali e parte.
-4. Quando il vagonetto arriva su un binario attivatore attaccato a una stazione viene ritirato
-   (nessun oggetto lasciato). Un vagonetto rotto o rimasto vuoto sparisce anch'esso senza oggetti.
+### Come si usa
 
-### File importanti
-- `<mondo>/lrw_stations.json` — elenco condiviso delle stazioni (nome, posizione, dimensione,
-  soprannomi e ultima destinazione per giocatore).
-- `config/lrw-synced.toml` (o `<mondo>/syncedconfig/lrw-synced.toml` per un singolo mondo) — `maxNodes`, `emptyCartTimeoutSeconds`, `departureSpeed`.
+1. Piazza il blocco. Si apre la schermata di registrazione, dove scegli il **nome pubblico** della stazione.
+2. Clic destro sulla stazione per vedere tutte le altre stazioni. Ogni voce mostra il tuo soprannome
+   personale, le coordinate e la dimensione. L'ultima destinazione è già selezionata.
+3. Premi **Parti**. Sul binario alimentato compare un vagonetto LRW con la destinazione: sali e parte.
+4. Quando raggiunge un binario attivatore accanto alla stazione di destinazione, il vagonetto viene
+   ritirato (non lascia oggetti). Anche i vagonetti LRW rotti o vuoti spariscono senza lasciare nulla.
 
-## Fase c1 — binario deviatore
+Le destinazioni non raggiungibili sono in fondo alla lista, in grigio con ✘. Puoi partire lo stesso,
+ma i deviatori useranno le loro uscite predefinite.
 
-Ogni deviatore ha un **lato speciale** e un **modo** (dalla GUI, click destro a mano vuota):
-- **Entrata unica** (diramazione): si entra solo dal lato speciale, gli altri 3 lati sono uscite.
-- **Uscita unica** (confluenza): si entra dagli altri 3 lati e si esce sempre dal lato speciale.
-- **Uscita di default / ramo mostrato**: dritto, sinistra o destra (per chi entra dal lato speciale).
+Casella **Transito consentito** (spenta di default; solo proprietario e operatori): vedi [Stazioni di transito](#stazioni-di-transito).
 
-Ogni vagonetto LRW decide la forma del binario **quando entra** e la mantiene finché non esce:
-due vagonetti di fila possono quindi prendere strade diverse. Lo scambio mostra sempre l'ultima
-strada usata. In c1 la diramazione usa sempre l'uscita di default (in c3 la sceglierà Dijkstra).
-I vagonetti vanilla trattano il deviatore come uno scambio fisso sul ramo mostrato.
+---
 
-Consiglio di costruzione: posa prima i binari dei rami, poi piazza il deviatore. I binari vanilla
-vicini non possono cambiare la forma del deviatore.
+## Binari deviatori
 
-### Texture (6, ruotate dal blockstate)
-`textures/block/deviation_rail_{in|out}_{straight|left|right}.png`, disegnate con il **lato
-speciale in alto** (nord):
-- `straight`: binario dall'alto al basso;
-- `left`: curva dall'alto al bordo **destro** dell'immagine (chi viaggia verso sud gira a sinistra = est);
-- `right`: curva dall'alto al bordo **sinistro** dell'immagine;
-- `in` / `out`: il segno sul lato speciale (provvisorio: verde = entrata, rosso = uscita).
+Ogni deviatore ha un **lato speciale** e un **modo**. Si impostano entrambi nella sua GUI (clic destro a mano vuota).
 
-## Fase c2 — scoperta della rete
+- **Entrata unica** (diramazione): i vagonetti entrano solo dal lato speciale; gli altri 3 lati sono uscite.
+- **Uscita unica** (confluenza): i vagonetti entrano dagli altri 3 lati ed escono sempre dal lato speciale.
+- **Uscita predefinita**: dritto, sinistra o destra. Si usa quando non si conosce un percorso.
+
+Ogni vagonetto LRW decide la forma del deviatore **quando entra** e la mantiene finché non esce: due
+vagonetti di fila possono quindi prendere rami diversi. Il binario mostra sempre l'ultimo ramo usato.
+I vagonetti vanilla lo trattano come un binario fisso sul ramo mostrato.
+
+> Consiglio: posa prima i binari dei rami, poi piazza il deviatore.
+
+---
+
+## Scoperta della rete e instradamento
 
 La mod segue i binari da ogni **partenza di stazione** e da ogni **uscita di deviatore** fino al nodo
-successivo e salva il grafo in `<mondo>/lrw_network.json`. La scansione lavora un po' per tick
-(`scanStepsPerTick`) e riparte da sola, 2 secondi dopo che:
-- piazzi o rompi un deviatore, o cambi entrata/uscita nella sua GUI;
-- registri o rompi una stazione;
-- avvii un mondo che non ha ancora il file della rete.
-Dalla fase c4 riparte da sola anche quando cambiano i binari (vedi sotto).
+successivo e salva il grafo in `<mondo>/lrw_network.json`.
 
-Comandi:
-- `/lrw rete stato` — riepilogo, stazioni senza partenza, tratti con problemi;
-- `/lrw rete dettagli` — ogni nodo con i suoi tratti in uscita;
-- `/lrw rete ricostruisci` — nuova scansione completa (operatori).
+- La scansione lavora un po' a ogni tick e riparte da sola quando:
+  - piazzi, rompi o riconfiguri un deviatore;
+  - registri o rompi una stazione;
+  - un blocco di binario sorvegliato cambia forma o sparisce (dopo 5 secondi di calma).
+- Per ogni destinazione, un **Dijkstra** al contrario dice a ogni deviatore quale uscita usare.
+  Costo = lunghezza del tratto + 8 per nodo, così a parità di strada vince il percorso con meno deviatori.
+- I problemi vengono rilevati e segnalati:
+  - *non collegato*;
+  - *binario interrotto*;
+  - *contromano* (un tratto che arriva a un deviatore o a una partenza nel verso sbagliato);
+  - *anello senza nodi*;
+  - *troppo lungo*.
 
-Esiti di un tratto: **OK**, **non collegato** (uscita del deviatore senza binario: normale),
-**binario interrotto**, **contromano** (arriva a un deviatore da una sua uscita, o contro una
-partenza), **anello senza nodi**, **troppo lungo** (`maxSegmentLength`), **portale** (fase d).
+### Comandi
 
-## Fase c3 — instradamento automatico
+| Comando | Chi | Descrizione |
+|---|---|---|
+| `/lrw rete stato` | tutti | Riepilogo della rete e problemi |
+| `/lrw rete dettagli` | tutti | Ogni nodo con i suoi tratti in uscita |
+| `/lrw rete mappa` | tutti | Apre la mappa della rete |
+| `/lrw rete ricostruisci` | operatori | Nuova scansione completa |
+| `/lrw binari info` | tutti | Velocità attuali dei binari veloci |
+| `/lrw binari set <materiale> <velocità>` | operatori | Cambia e salva la velocità di un binario veloce |
+| `/lrw binari ricarica` | operatori | Rilegge `config/lrw_rails.json` |
+| `/lrw tachimetro` | tutti | Accende/spegne il tachimetro sui vagonetti non LRW |
 
-- Per ogni destinazione la mod esegue un Dijkstra al contrario sul grafo (solo tratti **OK**):
-  ogni diramazione sa da quale lato far uscire un vagonetto diretto lì. Costo = lunghezza del
-  tratto + 8 per ogni nodo (a parità di strada preferisce meno deviatori). Le tabelle restano in
-  cache e si rifanno a ogni nuova scansione.
-- Se non c'è un percorso conosciuto il deviatore usa l'uscita di default e il passeggero viene avvisato.
-- `maxNodes` (config): oltre questo numero di deviatori il viaggio viene interrotto.
-- GUI stazione: le destinazioni senza percorso sono grigie con ✘ e il pulsante diventa
-  "Parti (nessun percorso conosciuto!)". Si può partire lo stesso.
+---
 
-## Fase c4 — aggiornamento automatico
+## Portali Nether ↔ Overworld
 
-Ogni scansione "sorveglia" i blocchi dei tratti (con la forma del binario) e i punti dove un tratto
-finisce (uscite non collegate, binari interrotti, lati delle stazioni senza partenza).
-Qualunque modifica a uno di questi blocchi (giocatore, esplosione, binario che cade, pistone...)
-che cambia la forma o toglie/aggiunge un binario fa ripartire la scansione dopo **5 secondi di calma**.
-Un binario alimentato che si accende/spegne non conta.
-All'avvio del server la rete viene riscansionata dopo 10 secondi (i blocchi sorvegliati non sono
-salvati su file e così si notano anche le modifiche fatte a server spento).
-`/lrw rete stato` mostra quanti blocchi sono sorvegliati.
+I portali sono nodi del grafo, quindi la rete comprende entrambe le dimensioni. La mod teletrasporta
+da sola i vagonetti LRW, passeggero compreso, alla stessa velocità.
 
-GUI stazione: le destinazioni raggiungibili sono in cima, quelle senza percorso in fondo.
-
-## Fase d — portali Nether ↔ Overworld
-
-La rete è unica fra Overworld e Nether: i portali sono nodi del grafo e il teletrasporto dei
-vagonetti LRW lo fa la mod (il gioco non li teletrasporta più da solo).
-
-### Come si costruisce un portale ferroviario
 ```
   sezione (il binario attraversa il portale)
 
           O
           p          p = blocco portale
-          p          O = ossidiana del telaio
-  = = = = p = = = =  = = binari, alla stessa altezza della fila bassa del portale
-  # # # # O # # # #  # = terreno; l'ossidiana bassa del telaio è interrata
+          p          O = telaio di ossidiana
+  = = = = p = = = =  = = binari, all'altezza della fila più bassa del portale
+  # # # # O # # # #  # = terreno; l'ossidiana in basso è interrata
 ```
-- la fila più bassa di blocchi portale deve essere **all'altezza dei binari** (ossidiana del telaio
-  interrata di un blocco);
-- i binari arrivano e ripartono **dritti e perpendicolari** al portale, attaccati alla fila bassa,
-  da uno o da entrambi i lati;
-- dall'altra parte deve esserci **già** il portale collegato (lo trova come fa il gioco: coordinate
-  ÷8 / ×8 e portale esistente più vicino). La mod non crea portali.
 
-### Entrate e uscite (lato di marcia)
-Sul doppio binario si viaggia sempre dallo stesso lato: chi entra in un portale sul binario di
-**sinistra** esce dall'altra parte sul binario di **sinistra** (e lo stesso a destra).
-Il lato di marcia (`trafficSide` nella config) di default è **AUTO**: la mod lo deduce dai binari
-che arrivano ai portali seguendo la rete. Si può forzare con `LEFT` o `RIGHT`.
-- binario attaccato al portale dal lato di marcia per chi **esce** = uscita;
-- dal lato opposto = entrata; se ci arriva un tratto dal lato sbagliato è segnalato **contromano**;
-- binario esattamente al centro del portale (portali larghi un numero dispari): entrata se la
-  scansione ci arriva seguendo la rete, altrimenti uscita.
-Se un portale ha più uscite valide, Dijkstra sceglie quella giusta per la destinazione.
+- La fila più bassa di blocchi portale deve essere **all'altezza dei binari**: l'ossidiana in basso è interrata di un blocco.
+- I binari arrivano e ripartono **dritti e perpendicolari** al portale.
+- Il portale collegato dall'altra parte deve **esistere già**. Viene trovato come lo trova il gioco.
 
-Passando dal portale il passeggero ruota di quanto cambia la direzione di marcia: chi guardava
-avanti continua a guardare avanti.
+**Lato di marcia.** Sul doppio binario si viaggia sempre dallo stesso lato: chi entra sul binario di
+sinistra esce sul binario di sinistra dall'altra parte. Il default è `AUTO`, che deduce il lato dalla rete.
+Nella configurazione si può forzare `LEFT` o `RIGHT`.
 
-### Viaggio
-Quando un vagonetto LRW tocca il portale, la mod lo sposta (passeggero compreso) sul binario
-d'uscita del portale collegato, con la stessa velocità. Se il portale non è collegato o non ha
-uscite, il viaggio si interrompe con un messaggio.
-`/lrw rete stato` mostra quanti portali ci sono; `/lrw rete dettagli` le entrate, il teletrasporto
-e le uscite di ogni portale.
+---
 
-## Mappa sinottica della rete
+## Mappa della rete
 
-Si apre con il tasto **N** (modificabile in Opzioni > Controlli > Tasti, voce "Mappa della rete LRW",
-categoria Varie) oppure con `/lrw rete mappa`. Tutti i giocatori la vedono, diagnostica compresa.
+Si apre con **N**, che puoi cambiare in *Opzioni > Controlli*, oppure con `/lrw rete mappa`.
 
-Impaginazione schematica (stile cartina della metropolitana):
-- i nodi vicini (una stazione con i suoi deviatori, le coppie di deviatori del doppio binario)
-  diventano un unico punto;
-- l'ordine est/ovest e nord/sud resta quello vero, ma le distanze sono compresse e quasi uniformi;
-- i collegamenti sono solo orizzontali, verticali o a 45°; il doppio binario è disegnato come due
-  linee affiancate.
+- **Impaginazione stile metropolitana**:
+  - i nodi vicini vengono uniti in un unico punto;
+  - l'ordine dei punti cardinali resta quello vero, ma le distanze sono compresse;
+  - le linee sono solo orizzontali, verticali o a 45°.
+- **Navigazione**: trascina per spostarti, rotellina per lo zoom; schede **Overworld / Nether**, **Su di me**, **Aggiorna**.
+- **Anteprima del percorso**: clic su una stazione (partenza), poi su un'altra (arrivo). Il percorso si
+  illumina in giallo con lunghezza e numero di deviatori. Il clic destro lo cancella.
+- **Portali**: clic su un portale (viola) per passare al suo gemello nell'altra dimensione.
+- **Vista di dettaglio** (zoom ≥ 3×):
+  - si vedono i singoli nodi e la forma vera dei binari;
+  - le frecce indicano il verso di marcia, con una corsia per ogni verso;
+  - colori: stazioni bianche, diramazioni verdi, confluenze arancioni, portali viola, problemi rossi.
+- Campo **Cerca stazione...**: centra la mappa sulla prima stazione che corrisponde; Invio passa alla successiva.
+- Pulsante **Vagonetti: ON/OFF** (spento di default):
+  - mostra in tempo reale tutti i vagonetti LRW caricati, azzurri per i passeggeri e arancioni per le merci;
+  - passando con il mouse su un vagonetto si vedono chi è a bordo e la destinazione.
+- Pulsante **Mappa** nella GUI della stazione: apre la mappa con il percorso da quella stazione già
+  evidenziato, più un pulsante **Parti**. Si può partire solo entro 8 blocchi dalla stazione.
 
-Uso:
-- trascina per spostarti, rotellina per lo zoom (attorno al cursore);
-- schede **Overworld / Nether**, pulsante **Su di me** e **Aggiorna**;
-- **clic su una stazione** = partenza, **clic su un'altra** = arrivo: il percorso calcolato si
-  illumina in giallo con lunghezza e numero di deviatori; **clic destro** lo cancella;
-- **clic su un portale** (viola) = passa all'altra dimensione, centrata sul portale gemello;
-- passando con il mouse su un punto: stazioni, coordinate, deviatori e problemi;
-- in rosso: tratti contromano o interrotti (con ✘ dove finisce il binario) e punti con problemi.
-
-**Vista di dettaglio** (zoom ≥ 3×, fino a 40×): i punti si "aprono" e si vedono i singoli nodi
-e la **forma vera dei binari** (la scansione registra i punti dove il binario cambia direzione).
-Gli assi sono compressi in modo crescente: binari che nel mondo non si incrociano non si incrociano
-nemmeno sulla mappa. Simboli: stazioni (bianco), diramazioni (verde), confluenze (arancio),
-portali (viola). Il trattino bianco di un deviatore indica il suo lato speciale (entrata unica per
-le diramazioni, uscita unica per le confluenze). Ogni tratto è disegnato singolarmente.
-
-Il verso di marcia è indicato da tre triangoli ▶ su ogni linea (partenza, metà, arrivo). Ogni verso
-ha la sua corsia, spostata a destra rispetto a chi viaggia: il doppio binario appare come due linee
-affiancate che non si sovrappongono.
-
-### Vagonetti in viaggio
-Pulsante **Vagonetti: OFF/ON** nella barra della mappa (spento di default, per risparmiare risorse).
-Acceso, la mappa chiede ogni mezzo secondo al server la posizione di tutti i vagonetti LRW caricati in Overworld
-e Nether: rombo **azzurro** = passeggeri, **arancio** = merci. Passandoci sopra con il mouse: chi è a
-bordo e la destinazione. Lo stato del pulsante resta finché non chiudi il gioco.
-
-### Ricerca e apertura dalla stazione
-- Campo **Cerca stazione...** nella barra della mappa: mentre scrivi la mappa si centra sulla prima
-  stazione che contiene il testo (anche nell'altra dimensione), con un anello azzurro; **Invio** passa
-  alla successiva.
-- Pulsante **Mappa** nella GUI della stazione: apre la mappa con il percorso già evidenziato da quella
-  stazione alla destinazione selezionata. In questa modalità c'è una seconda riga in alto con il
-  pulsante **Parti**: la partenza resta fissa sulla stazione d'origine, un clic su un'altra stazione
-  sceglie la destinazione (clic destro: annulla la destinazione). Si può partire solo se si è ancora
-  vicini (8 blocchi) al blocco della stazione.
+---
 
 ## Informazioni di viaggio
+
 Durante il viaggio la barra delle azioni mostra, ogni mezzo secondo:
-`→ destinazione · mancano N blocchi · velocità b/s (b/min)`; quando il prossimo nodo è una
-stazione compare anche `stazione X tra M`.
-La distanza è quella del percorso scelto da Dijkstra; la velocità è misurata sul movimento reale.
-Se il vagonetto non sa su quale tratto si trova (rete appena modificata) mostra solo destinazione e velocità.
 
-## Binari veloci (da NETro)
-8 binari con le stesse caratteristiche di NETro: rame, smeraldo, diamante, netherite, ognuno in
-versione **alimentata** (redstone) e **auto alimentata** (sempre accesa). Accesi, portano il vagonetto
-alla velocità del materiale (in salita restano a velocità normale).
+```
+→ Destinazione · mancano N blocchi · velocità b/s (b/min) · stazione X tra M
+```
 
-Alte velocità sicure: lo spostamento extra avviene a piccoli passi (meno di mezzo blocco) e solo sopra
-binari veloci accesi, dritti e in piano. Appena il blocco successivo è qualcos'altro (binario normale,
-curva, salita, deviatore, attivatore, portale, fine binario) il vagonetto si ferma al bordo del blocco
-e prosegue a velocità normale (8 b/s): niente slancio, niente frenata, nessun nodo saltato.
-Non servono tratti cuscinetto: i binari veloci possono arrivare fino a ridosso di deviatori,
-stazioni e portali. Funzionano anche come binario di
-partenza delle stazioni.
+---
 
-Velocità in `config/lrw_rails.json` (blocchi/tick: rame 1.2, smeraldo 1.6, diamante 2.6, netherite 4.0).
-Comandi:
-- `/lrw binari info` — velocità attuali (tutti);
-- `/lrw binari set <copper|emerald|diamond|netherite> <velocità>` — cambia e salva (operatori);
-- `/lrw binari ricarica` — rilegge il file (operatori);
-- `/lrw tachimetro` — accende/spegne il tachimetro sui vagonetti non LRW (sui vagonetti LRW la
-  velocità è già nelle informazioni di viaggio).
+## Binari veloci
 
-## Merci: terminale e vagonetto merci
+Otto binari portati dalla mod NETro:
 
-**Terminale merci** (`lrw:cargo_terminal`, ricetta: ferro, cassa, tramogge, redstone):
-- al piazzamento si apre la GUI: **nome** e **destinazione** (solo altri terminali merci: lista separata
-  dalle stazioni passeggeri). Clic destro accovacciato = riapre questa GUI; clic destro = inventario;
-- inventario da **54 slot** (doppia cassa): le tramogge ci entrano e ne escono; il **comparatore** legge
-  quanto è pieno;
-- accanto a un **binario alimentato** (anche veloce) = **lancio**: con un **impulso redstone** (fronte di
-  salita) tutto il contenuto passa su un vagonetto merci che parte verso la destinazione;
-- accanto a un **binario attivatore** = **arrivo**: i vagonetti merci che arrivano vengono svuotati nel
-  terminale e spariscono. Se il terminale è pieno il vagonetto resta fermo e scarica man mano che le
-  tramogge liberano spazio;
-- con entrambi i binari fa entrambe le cose.
-
-**Vagonetto merci** (`lrw:lrw_cargo_minecart`):
-- 54 slot, nessun passeggero, viaggia sulla rete LRW come quello passeggeri (deviatori, portali, binari veloci);
-- **carica i chunk** (quello in cui si trova e quello verso cui va), anche dopo un riavvio del server;
-- se resta fermo 30 s lontano da un terminale smette di caricare i chunk e compare sulla mappa in rosso
-  ("✘ merci ferme"); se viene rimesso in moto riprende;
-- se viene rotto lascia cadere il contenuto, non il vagonetto;
-- texture: `textures/entity/lrw_cargo_minecart.png` (per ora copia di quella vanilla), cassa disegnata
-  sopra come nel vagonetto vanilla.
-
-## Texture (src/main/resources/assets/lrw/textures/)
-| File | Uso |
+| Materiale | Velocità (blocchi/tick) |
 |---|---|
-| `block/station_top.png`, `block/station_side.png` | blocco stazione (sopra/sotto, lati) |
-| `block/terminal_top.png`, `block/terminal_side.png` | terminale merci (sopra/sotto, lati) |
-| `block/deviation_arrow_in.png`, `block/deviation_arrow_out.png` | freccia disegnata sopra il binario vanilla del deviatore (entrata unica / uscita unica), sfondo trasparente |
-| `entity/lrw_minecart.png` | vagonetto (passeggeri e merci), schema del vagonetto vanilla |
-| `entity/lrw_chest.png` | cassa del vagonetto merci, schema 64x64 della cassa vanilla (`entity/chest/normal.png`) |
-| `item/deviation_rail.png` | oggetto deviatore |
-Stazione e terminale merci come oggetti usano il modello 3D del blocco (nessuna texture item necessaria).
-Il deviatore usa le texture vanilla `rail` e `rail_corner` più la freccia.
+| rame | 1.2 |
+| smeraldo | 1.6 |
+| diamante | 2.6 |
+| netherite | 4.0 |
 
-## Stazioni e terminali di transito
-Una stazione (o un terminale merci) con la casella **"Di transito"** attiva nella sua GUI (spenta di
-default; solo proprietario/operatori) e con **sia** l'arrivo (binario attivatore) **sia** la partenza
-(binario alimentato) è **di transito**:
-- un vagonetto **diretto lì** si ferma come sempre (passeggeri: scendono; merci: scarico nel terminale);
-- un vagonetto diretto **altrove** "trapassa" il blocco: dall'attivatore viene spostato sul binario di
-  partenza e riparte nella sua direzione, alla stessa velocità (nessun binario di transito fisico);
-- se il binario di partenza è occupato, aspetta fermo sull'attivatore finché si libera.
-Dijkstra fa passare i percorsi solo attraverso stazioni e terminali di transito; tutti gli altri sono
-capolinea. Nella GUI della stazione la casella si applica subito; in quella del terminale con "Salva". Valgono le stesse regole per passeggeri e merci, e per entrambi i tipi di blocco.
+Ogni materiale esiste in versione **alimentata** (redstone) e **auto alimentata** (sempre accesa).
 
+L'alta velocità è sicura:
+- lo spostamento extra avviene a piccoli passi, e solo su binari veloci accesi, dritti e in piano;
+- quando il blocco successivo è qualcos'altro (curva, salita, deviatore, stazione, portale, fine
+  binario), il vagonetto si ferma al bordo del blocco e prosegue a velocità normale;
+- non servono tratti cuscinetto e nessun nodo viene mai saltato.
+
+Le velocità si configurano in `config/lrw_rails.json` o con i comandi
+(nei comandi i materiali si scrivono in inglese: `copper`, `emerald`, `diamond`, `netherite`).
+
+---
+
+## Merci
+
+### Terminale merci LRW
+
+- Quando lo piazzi, una GUI chiede un **nome** e una **destinazione** (un altro terminale merci).
+  - I terminali merci hanno una lista propria, separata dalle stazioni passeggeri.
+  - *Shift + clic destro* riapre questa GUI; *clic destro* apre l'inventario.
+- **Inventario da 54 slot**: le tramogge possono inserire ed estrarre, e un **comparatore** legge il livello di riempimento.
+- **Accanto a un binario alimentato = lancio.** Con un **impulso redstone**, tutto il contenuto passa su un
+  vagonetto merci che parte verso la destinazione.
+- **Accanto a un binario attivatore = arrivo.** I vagonetti merci in arrivo vengono svuotati nel terminale
+  e ritirati. Se il terminale è pieno, il vagonetto aspetta e scarica man mano che le tramogge liberano spazio.
+- Con entrambi i binari fa entrambe le cose.
+
+### Vagonetto merci LRW
+
+- Ha 54 slot e nessun passeggero. Usa la stessa rete: deviatori, portali, binari veloci.
+- **Carica i chunk** (quello in cui si trova e il successivo), anche dopo un riavvio del server.
+- Se resta fermo per 30 s lontano da un terminale:
+  - smette di caricare i chunk;
+  - compare in rosso sulla mappa ("✘ merci ferme");
+  - riprende appena si rimette in moto.
+- Se viene rotto lascia cadere il contenuto, ma non sé stesso.
+
+---
+
+## Stazioni di transito
+
+Di default ogni stazione e terminale è un **capolinea**. Spunta **Transito consentito** nella sua GUI per
+renderlo una fermata di transito. Servono anche un binario attivatore di arrivo e un binario alimentato di partenza.
+
+- Un vagonetto **diretto lì** si ferma come sempre: i passeggeri scendono, le merci vengono scaricate.
+- Un vagonetto **diretto altrove** "attraversa" il blocco: viene spostato dal binario attivatore al binario
+  di partenza e prosegue alla stessa velocità. Non serve nessun binario di scavalcamento fisico.
+- Se il binario di partenza è occupato, il vagonetto aspetta finché si libera.
+- L'instradamento (e la mappa) fa passare i percorsi solo attraverso le stazioni di transito.
+- Nella GUI della stazione la casella vale subito; in quella del terminale vale dopo **Salva**.
+
+---
+
+## Configurazione
+
+**`config/lrw-synced.toml`** (oppure `<mondo>/syncedconfig/lrw-synced.toml`):
+
+| Chiave | Default | Significato |
+|---|---|---|
+| `maxNodes` | 64 | Numero massimo di deviatori in un viaggio |
+| `emptyCartTimeoutSeconds` | 10 | I vagonetti LRW vuoti vengono ritirati dopo questo tempo |
+| `departureSpeed` | 0.4 | Velocità di partenza (blocchi/tick) |
+| `maxSegmentLength` | 10000 | Tratto più lungo che lo scanner segue |
+| `scanStepsPerTick` | 2000 | Lavoro dello scanner per tick |
+| `trafficSide` | AUTO | `AUTO`, `LEFT` o `RIGHT` |
+
+**Altri file:**
+- `config/lrw_rails.json`: velocità dei binari veloci.
+- `<mondo>/lrw_stations.json`: registro condiviso di stazioni e terminali (nomi, soprannomi, ultime destinazioni, transito).
+- `<mondo>/lrw_network.json`: il grafo della rete scansionata.
+
+---
+
+## Compilare dai sorgenti
+
+Requisiti: **JDK 25**.
+
+```bash
+git clone https://github.com/smario82/LandoRailWays.git
+cd LandoRailWays
+./gradlew build            # il jar finisce in build/libs/
+./gradlew runClient        # avvia un client di sviluppo
+```
+
+In IntelliJ IDEA apri la cartella come progetto Gradle e usa le configurazioni di avvio generate.
+
+### Struttura del progetto
+
+```
+com.landonfire.lrw
+├── block      stazione, binario deviatore, terminale merci, binari veloci
+├── entity     vagonetti LRW passeggeri/merci, viaggi, transito
+├── menu       logica delle GUI lato server
+├── client     schermate (stazione, deviatore, merci, mappa della rete), renderer
+├── network    pacchetti personalizzati
+├── routing    grafo, scanner, sorveglianza, router Dijkstra, portali, comandi
+├── rails      configurazione e comandi dei binari veloci
+└── station    registro delle stazioni e funzioni di supporto
+```
+
+---
+
+## Riconoscimenti
+
+**LandoRailWay** è stata creata da **LandOnFire** ([smario82](https://github.com/smario82)), con il grande
+aiuto di **Claude** (Anthropic), l'assistente AI che ha scritto con me la maggior parte del codice,
+passo dopo passo, dalla prima stazione fino al sistema di transito. Grazie, Claude! 🚂
+
+I binari veloci vengono dall'altra mia mod, [LandOnFire.NETro](https://github.com/smario82/LandOnFire.NETro).
+
+## Licenza
+
+[MIT](https://opensource.org/licenses/MIT): vedi `mod_license` in `gradle.properties`.

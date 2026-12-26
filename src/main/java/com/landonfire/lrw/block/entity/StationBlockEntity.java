@@ -61,7 +61,7 @@ public class StationBlockEntity extends BlockEntity implements StationLike {
     public void setRemoved() {
         super.setRemoved();
         Level lvl = this.getLevel();
-        if (lvl != null && !lvl.isClientSide() && this.stationId != null && lvl.hasChunkAt(this.getBlockPos())
+        if (lvl != null && !lvl.isClientSide() && this.stationId != null && lvl.isLoaded(this.getBlockPos())
                 && !(lvl.getBlockState(this.getBlockPos()).getBlock() instanceof StationBlock)) {
             StationRegistry.remove(this.stationId);
         }

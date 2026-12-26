@@ -236,7 +236,7 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
         if (this.renameButton != null) this.renameButton.active = !this.nameText.isBlank();
         for (RowButton row : this.rows) {
             boolean exists = row.entry() != null;
-            row.visible = exists;
+            row.setVisible(exists);
             row.active = exists;
         }
     }
@@ -279,7 +279,7 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
     // ------------------------------------------------------------------ disegno
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         graphics.fill(this.leftPos, this.topPos, this.leftPos + W, this.topPos + H, 0xFFC6C6C6);
         graphics.outline(this.leftPos, this.topPos, W, H, 0xFF000000);
         if (!isSetup()) {
@@ -289,7 +289,7 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         if (isSetup()) {
             graphics.text(this.font, Component.translatable("gui.lrw.station.title.setup"), 8, 6, DARK, false);
             graphics.text(this.font, Component.translatable("gui.lrw.station.name"), 8, 22, DARK, false);
@@ -306,12 +306,6 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
         if (this.menu.getHeader().canEdit()) {
             graphics.text(this.font, Component.translatable("gui.lrw.station.name"), 8, 154, DARK, false);
         }
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        this.extractTooltip(graphics, mouseX, mouseY);
     }
 
     private String fit(String text, int maxWidth) {
@@ -343,7 +337,7 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             StationEntry e = entry();
             if (e == null) return;
 

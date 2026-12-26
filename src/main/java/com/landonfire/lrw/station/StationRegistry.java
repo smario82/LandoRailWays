@@ -106,7 +106,7 @@ public final class StationRegistry {
     }
 
     public static boolean isOp(ServerPlayer player) {
-        return Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(player.createCommandSourceStack());
+        return LrwPermissions.isGamemaster(player);
     }
 
     /** Può rinominare: chi l'ha registrata oppure un operatore. */

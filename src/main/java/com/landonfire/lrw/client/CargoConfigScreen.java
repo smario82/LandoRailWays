@@ -108,7 +108,7 @@ public class CargoConfigScreen extends AbstractContainerScreen<CargoConfigMenu> 
         if (this.saveButton != null) this.saveButton.active = canEdit && this.nameText != null && !this.nameText.isBlank();
         for (RowButton row : this.rows) {
             boolean exists = row.entry() != null;
-            row.visible = exists;
+            row.setVisible(exists);
             row.active = exists && canEdit;
         }
     }
@@ -138,7 +138,7 @@ public class CargoConfigScreen extends AbstractContainerScreen<CargoConfigMenu> 
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         graphics.fill(this.leftPos, this.topPos, this.leftPos + W, this.topPos + H, 0xFFC6C6C6);
         graphics.outline(this.leftPos, this.topPos, W, H, 0xFF000000);
         graphics.fill(this.leftPos + LIST_X - 1, this.topPos + LIST_Y - 1,
@@ -146,7 +146,7 @@ public class CargoConfigScreen extends AbstractContainerScreen<CargoConfigMenu> 
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, 8, 6, DARK, false);
         graphics.text(this.font, Component.translatable("gui.lrw.station.name"), 8, 22, DARK, false);
         String destName = "-";
@@ -159,12 +159,6 @@ public class CargoConfigScreen extends AbstractContainerScreen<CargoConfigMenu> 
         }
         graphics.text(this.font, Component.translatable("gui.lrw.cargo.help"), 8, H - 44, DARK, false);
         graphics.text(this.font, Component.translatable("gui.lrw.cargo.help2"), 8, H - 34, DARK, false);
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        this.extractTooltip(graphics, mouseX, mouseY);
     }
 
     private class RowButton extends Button {
@@ -188,7 +182,7 @@ public class CargoConfigScreen extends AbstractContainerScreen<CargoConfigMenu> 
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             StationEntry e = entry();
             if (e == null) return;
             boolean isSelected = e.id().equals(selected);

@@ -34,7 +34,7 @@ public final class StationRails {
     public static Direction findDeparture(Level level, BlockPos station) {
         for (Direction d : Direction.Plane.HORIZONTAL) {
             BlockState s = level.getBlockState(station.relative(d));
-            if (isDepartureRail(s) && isStraightAlong(s, d)) {
+            if (isDepartureRail(s) && isStraightAlong(level, station.relative(d), s, d)) {
                 return d;
             }
         }
@@ -54,9 +54,9 @@ public final class StationRails {
         return null;
     }
 
-    private static boolean isStraightAlong(BlockState state, Direction d) {
+    private static boolean isStraightAlong(Level level, BlockPos pos, BlockState state, Direction d) {
         if (!(state.getBlock() instanceof BaseRailBlock rail)) return false;
-        RailShape shape = state.getValue(rail.getShapeProperty());
+        RailShape shape = rail.getRailShape(state, level, pos, null);
         return d.getAxis() == Direction.Axis.X ? shape == RailShape.EAST_WEST : shape == RailShape.NORTH_SOUTH;
     }
 }

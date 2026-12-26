@@ -1,5 +1,6 @@
 package com.landonfire.lrw.block;
 
+import com.landonfire.lrw.menu.LrwMenus;
 import com.landonfire.lrw.block.entity.CargoTerminalBlockEntity;
 import com.landonfire.lrw.menu.CargoConfigMenu;
 import com.landonfire.lrw.station.LrwDimension;
@@ -10,7 +11,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -106,10 +106,9 @@ public class CargoTerminalBlock extends Block implements EntityBlock {
                 setup ? null : StationRegistry.parse(record.cargoDestination),
                 !setup && record.transit
         );
-        player.openMenu(new SimpleMenuProvider(
+        LrwMenus.open(player, Component.translatable(setup ? "gui.lrw.cargo.title.setup" : "gui.lrw.cargo.title"),
                 (containerId, inventory, p) -> new CargoConfigMenu(containerId, inventory, header),
-                Component.translatable(setup ? "gui.lrw.cargo.title.setup" : "gui.lrw.cargo.title")
-        ), header::write);
+                header::write);
     }
 
     /** Impulso redstone: lancio sul fronte di salita. */

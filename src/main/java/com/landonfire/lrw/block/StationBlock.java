@@ -1,5 +1,6 @@
 package com.landonfire.lrw.block;
 
+import com.landonfire.lrw.menu.LrwMenus;
 import com.landonfire.lrw.block.entity.StationBlockEntity;
 import com.landonfire.lrw.menu.StationMenu;
 import com.landonfire.lrw.station.LrwDimension;
@@ -10,7 +11,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -97,10 +97,9 @@ public class StationBlock extends Block implements EntityBlock {
         );
         Component title = Component.translatable(setup ? "gui.lrw.station.title.setup" : "block.lrw.station");
         // La lista delle stazioni NON viaggia qui: la schermata la chiede appena si apre (pacchetti piccoli).
-        player.openMenu(new SimpleMenuProvider(
+        LrwMenus.open(player, title,
                 (containerId, playerInventory, p) -> new StationMenu(containerId, playerInventory, header),
-                title
-        ), header::write);
+                header::write);
     }
 
     @Override

@@ -117,13 +117,13 @@ public class DeviationScreen extends AbstractContainerScreen<DeviationMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         graphics.fill(this.leftPos, this.topPos, this.leftPos + W, this.topPos + H, 0xFFC6C6C6);
         graphics.outline(this.leftPos, this.topPos, W, H, 0xFF000000);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, 8, 6, DARK, false);
         graphics.text(this.font, Component.translatable("gui.lrw.deviation.entry"), 8, 25, DARK, false);
         graphics.text(this.font, Component.translatable("gui.lrw.deviation.exit"), 8, 49, DARK, false);
@@ -147,9 +147,4 @@ public class DeviationScreen extends AbstractContainerScreen<DeviationMenu> {
         }
     }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        this.extractTooltip(graphics, mouseX, mouseY);
-    }
 }
